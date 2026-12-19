@@ -34,7 +34,9 @@ import { createSessionId, createSessionStore } from './session-store.js';
 
 const app = express();
 const port = Number(process.env.NODE_PORT || 3001);
-const sessionSecret = process.env.NODE_SESSION_SECRET || process.env.APP_KEY;
+const sessionSecret = process.env.NODE_SESSION_SECRET
+    || process.env.APP_KEY
+    || (process.env.VERCEL ? 'arena-vercel-default-session-secret-key-2026' : '');
 const currentDirectory = path.dirname(fileURLToPath(import.meta.url));
 
 if (!sessionSecret || sessionSecret.length < 32) {

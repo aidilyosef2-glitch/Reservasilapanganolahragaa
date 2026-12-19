@@ -371,20 +371,23 @@ try {
         [t1Id],
     );
     if (existingRes.length === 0) {
+        const tomorrow = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+        const startDt = `${tomorrow} 16:00:00`;
+        const endDt = `${tomorrow} 16:15:00`;
         const [r1] = await connection.execute(
             `INSERT INTO reservations (tenant_id, customer_id, reservation_code, status, start_datetime, end_datetime, hold_expires_at, total_amount, created_at, updated_at)
-             VALUES (?, ?, 'RSV-DEMO-001', 'confirmed', DATE_ADD(CURDATE(), INTERVAL 1 DAY) + INTERVAL 16 HOUR, DATE_ADD(CURDATE(), INTERVAL 1 DAY) + INTERVAL 16 HOUR + INTERVAL 15 MINUTE, NULL, 37500, NOW(), NOW())`,
-            [t1Id, customerId],
+             VALUES (?, ?, 'RSV-DEMO-001', 'confirmed', ?, ?, NULL, 37500, NOW(), NOW())`,
+            [t1Id, customerId, startDt, endDt],
         );
         const r1Id = Number(r1.insertId);
         await connection.execute(
             `INSERT INTO reservation_details (tenant_id, reservation_id, field_id, start_datetime, end_datetime, unit_price, subtotal, duration_minutes, created_at, updated_at)
-             VALUES (?, ?, ?, DATE_ADD(CURDATE(), INTERVAL 1 DAY) + INTERVAL 16 HOUR, DATE_ADD(CURDATE(), INTERVAL 1 DAY) + INTERVAL 16 HOUR + INTERVAL 15 MINUTE, 150000, 37500, 15, NOW(), NOW())`,
-            [t1Id, r1Id, f1Id],
+             VALUES (?, ?, ?, ?, ?, 150000, 37500, 15, NOW(), NOW())`,
+            [t1Id, r1Id, f1Id, startDt, endDt],
         );
         await connection.execute(
             `INSERT INTO payments (tenant_id, reservation_id, payment_method, status, amount, amount_paid, transaction_code, customer_id, verified_by, verified_at, paid_at, created_at, updated_at)
-             VALUES (?, ?, 'transfer', 'verified', 37500, 37500, 'PAY-DEMO-001', ?, ?, NOW(), NOW(), NOW(), NOW())`,
+             VALUES (?, ?, 'bank_transfer', 'verified', 37500, 37500, 'PAY-DEMO-001', ?, ?, NOW(), NOW(), NOW(), NOW())`,
             [t1Id, r1Id, customerId, t1AdminId],
         );
     }

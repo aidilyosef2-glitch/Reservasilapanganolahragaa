@@ -2,6 +2,9 @@
     "$schema": "https://www.schemastore.org/package.json",
     "private": true,
     "type": "module",
+    "engines": {
+        "node": "22.x"
+    },
     "scripts": {
         "build": "vite build --config frontend/vite.config.js",
         "dev": "concurrently --kill-others-on-fail \"node backend/server.js\" \"vite --config frontend/vite.config.js\"",
@@ -9,6 +12,7 @@
         "db:migrate": "node backend/migrate.js",
         "db:seed": "node backend/seed.js",
         "db:seed:demo": "node backend/seed-demo.js",
+        "db:init:sqlite": "node backend/init-sqlite.js",
         "test": "node --test backend/test/session-store.test.js backend/test/migration-runner.test.js backend/test/reservation-service.test.js frontend/test/api.test.js"
     },
     "devDependencies": {
