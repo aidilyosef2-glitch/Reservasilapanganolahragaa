@@ -2,6 +2,7 @@ import { DatabaseSync } from 'node:sqlite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { bootstrapSqliteDatabase } from './sqlite-bootstrap.js';
 
 const currentDir = path.dirname(fileURLToPath(import.meta.url));
 const bundledDbPath = path.resolve(currentDir, '../database/arena.sqlite');
@@ -154,6 +155,11 @@ export function createSqlitePool() {
     const db = new DatabaseSync(dbPath);
     db.exec('PRAGMA foreign_keys = ON;');
     registerFunctions(db);
+
+    const hasFields = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='fields'").get();
+    if (!hasFields) {
+        bootstrapSqliteDatabase(db);
+    }
 
     const connectionWrapper = {
         execute: async (sql, params) => runStatement(db, sql, params),
