@@ -42,7 +42,7 @@ if (!sessionSecret || sessionSecret.length < 32) {
 }
 
 app.disable('x-powered-by');
-app.set('trust proxy', process.env.NODE_ENV === 'production' ? 1 : false);
+app.set('trust proxy', (process.env.NODE_ENV === 'production' || process.env.VERCEL) ? 1 : false);
 app.use(helmet({
     contentSecurityPolicy: process.env.NODE_ENV === 'production' ? undefined : false,
 }));
@@ -1599,7 +1599,7 @@ app.get('/api/tenant/profile', async (req, res, next) => {
     }
 });
 
-if (process.env.NODE_ENV === 'production') {
+if (process.env.NODE_ENV === 'production' && !process.env.VERCEL) {
     const frontendBuild = path.resolve(currentDirectory, '../frontend/dist');
     app.use(express.static(frontendBuild));
     app.get('/{*path}', (_req, res) => res.sendFile(path.join(frontendBuild, 'index.html')));
@@ -1614,6 +1614,11 @@ app.use((error, _req, res, _next) => {
     res.status(500).json({ message: 'Terjadi kesalahan pada server.' });
 });
 
-app.listen(port, () => {
-    console.log(`JavaScript API listening on port ${port}`);
-});
+if (!process.env.VERCEL) {
+    app.listen(port, () => {
+        console.log(`JavaScript API listening on port ${port}`);
+    });
+}
+
+export { app };
+export default app;
